@@ -127,20 +127,20 @@ function helpKey(id){if(!id)return null;if(HELP[id])return id;var m;
 var HELPON=true;try{HELPON=localStorage.getItem("dorlab-help")!=="off"}catch(e){}
 var bub=null,bubT=null;
 function hideBub(){if(bub){bub.remove();bub=null}}
-function showBub(inp,key){hideBub();var h=HELP[key],l=L(),txt=h[LANG]||h.ru;
- var lab=inp.closest("label");var title=lab?(lab.childNodes[0]&&lab.childNodes[0].textContent||"").trim():"";
+function showBub(inp,key){hideBub();var gi=key==="g",h=gi?{t:ST.view.t}:HELP[key],l=L(),txt=gi?(inp.getAttribute("placeholder")?l.ex+": "+inp.getAttribute("placeholder"):""):(h[LANG]||h.ru);
+ var lab=inp.closest("label");var title=gi&&inp.getAttribute("aria-label")?inp.getAttribute("aria-label"):lab?(lab.childNodes[0]&&lab.childNodes[0].textContent||"").trim():"";
  if(!title){var td=inp.closest("td"),tr=inp.closest("tr"),tb=inp.closest("table");if(td&&tb){var i=Array.prototype.indexOf.call(tr.children,td),th=tb.querySelectorAll("thead th")[i];title=th?th.textContent:""}}
  bub=document.createElement("div");bub.className="g-bub";bub.setAttribute("role","note");
- bub.innerHTML=(title?'<b>'+esc(title)+'</b>':'')+'<p>'+esc(txt)+'</p><div class="g-bub-b">'+(h.t&&window.DorLib?'<button type="button" class="b sm" data-gm="'+h.t+'">'+esc(l.method)+'</button>':'')+'<button type="button" class="link" data-goff="1">'+esc(l.helpOff)+'</button></div>';
+ bub.innerHTML=(title?'<b>'+esc(title)+'</b>':'')+(txt?'<p>'+esc(txt)+'</p>':'')+'<div class="g-bub-b">'+(h.t&&window.DorLib?'<button type="button" class="b sm" data-gm="'+esc(h.t)+'">'+esc(l.method)+'</button>':'')+'<button type="button" class="link" data-goff="1">'+esc(l.helpOff)+'</button></div>';
  document.body.appendChild(bub);var r=inp.getBoundingClientRect(),w=Math.min(320,window.innerWidth-24);bub.style.width=w+"px";
  var x=Math.max(12,Math.min(r.left+window.scrollX,window.scrollX+window.innerWidth-w-12));bub.style.left=x+"px";bub.style.top=(r.bottom+window.scrollY+6)+"px";
  bub.addEventListener("mousedown",function(e){e.preventDefault()});
  bub.onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.dataset.gm){hideBub();DorLib.popup(b.dataset.gm,LANG,VK)}else if(b.dataset.goff){HELPON=false;try{localStorage.setItem("dorlab-help","off")}catch(_){}hideBub()}}}
 function attach(root,lang){if(!root)return;LANG=lang||"ru";css();
  if(root._gh)return;root._gh=1;
- root.addEventListener("focusin",function(e){var t=e.target;if(!HELPON||!t||!t.id)return;var k=helpKey(t.id);if(!k)return;clearTimeout(bubT);showBub(t,k)});
+ root.addEventListener("focusin",function(e){var t=e.target;if(HELPON&&t&&!t.id&&t.dataset&&(t.dataset.v!=null||t.dataset.p!=null)&&ROOT&&ROOT.contains(t)&&ST&&ST.view&&ST.view.v==="run"&&ST.view.t){clearTimeout(bubT);showBub(t,"g");return}if(!HELPON||!t||!t.id)return;var k=helpKey(t.id);if(!k)return;clearTimeout(bubT);showBub(t,k)});
  root.addEventListener("focusout",function(){clearTimeout(bubT);bubT=setTimeout(hideBub,150)});
- window.addEventListener("scroll",function(){if(bub&&document.activeElement){var k=helpKey(document.activeElement.id);if(!k)hideBub()}},{passive:true})}
+ window.addEventListener("scroll",function(){if(bub&&document.activeElement){var ae=document.activeElement,k=helpKey(ae.id);if(!k&&!(ae.dataset&&(ae.dataset.v!=null||ae.dataset.p!=null)))hideBub()}},{passive:true})}
 
 /* ---------------- material programmes ---------------- */
 var MAT=["hot","cold","pma","sma","black","bitum","emul","crushed","sand","powder","shgps","soil","conc"];
@@ -290,7 +290,8 @@ var XFER={
  a_drain:["gr",function(S,g){if(g.C<4){S.dr.m1=g.s(0,1);S.dr.m=g.s(1,1);S.dr.m2=g.s(2,1);return}var a=num(g.s(0,1)),b=num(g.s(0,2));S.dr.m1=g.s(0,1);S.dr.m=isFinite(a)&&isFinite(b)?String(Math.round((b-a)*100)/100):"";S.dr.m2=g.s(0,3)}],
  b_pen:["bit",function(S,g){S.bit.pen=[g.s(0,1),g.s(0,2),g.s(0,3)]}],
  b_rb:["bit",function(S,g){S.bit.kish=[g.s(0,1),g.s(1,1)]}],
- b_duct:["bit",function(S,g){S.bit.duct=[g.s(0,1),g.s(0,2),g.s(0,3)]}]
+ b_duct:["bit",function(S,g){S.bit.duct=[g.s(0,1),g.s(0,2),g.s(0,3)]}],
+ a_true:["ab",function(S,g,p){var o=CALC.a_true(g,p),x=o&&o.v&&o.v.rho;if(isFinite(x))S.ab.rho=x.toFixed(3);if(p.rw)S.ab.rw=dot(p.rw)}]
 };
 
 /* ---------------- exact material: selection, programmes, limits ---------------- */
@@ -368,6 +369,14 @@ function progFor(m,p,x){var dense=m!=="hot"||x.kind==="hd"||x.kind==="dense",B=[
  if(p==="lot")return["a_sample","a_mixtemp"].concat(SPEC,["a_shear","a_split","a_wlong","a_true","a_por","a_bind","a_grad","a_drain","a_homog"]);return SITE}
 /* phases of a programme (headers in the list) */
 var PH_SAMPLE={a_sample:1,a_mixtemp:1,a_pavtemp:1},PH_SPEC={a_form:1,a_dens:1,a_wsat:1,a_swell:1,a_comp:1,a_wres:1,a_wlong:1,a_wacc:1,a_wacc60:1,a_shear:1,a_split:1,a_bend:1,a_marsh:1,a_rut:1,a_frost:1,a_tsr:1,f_core:1},PH_LOOSE={a_true:1,a_por:1,a_bind:1,a_grad:1,a_adhmix:1,a_drain:1,a_homog:1,a_cake:1};
+var QQ={
+ ru:{fin:"В этом испытании есть пропущенные шаги или не введены числа. Всё равно отметить как выполненное?",opt:"При смене варианта введённые числа этого испытания будут стёрты. Продолжить?",xfer:"Числа заменят то, что сейчас открыто во вкладке расчёта. Продолжить?",tmr:"Уже идёт другой таймер. Заменить его?",upd:"Обновить из «Средней плотности»",ex1:"Это испытание использует числа из:",ex2:"Открыть"},
+ fr:{fin:"Cet essai a des étapes sautées ou aucun chiffre saisi. Le marquer quand même comme terminé ?",opt:"Changer de variante efface les chiffres saisis pour cet essai. Continuer ?",xfer:"Les chiffres vont remplacer ce qui est ouvert dans l'onglet de calcul. Continuer ?",tmr:"Un autre minuteur tourne déjà. Le remplacer ?",upd:"Mettre à jour depuis la masse volumique",ex1:"Cet essai utilise des chiffres de :",ex2:"Ouvrir"},
+ en:{fin:"This test has skipped steps or no values entered. Mark it as done anyway?",opt:"Changing the option erases the values entered for this test. Continue?",xfer:"The values will replace what is currently open in the calculation tab. Continue?",tmr:"Another timer is already running. Replace it?",upd:"Update from density test",ex1:"This test uses values from:",ex2:"Open"},
+ kk:{fin:"Бұл сынақта өткізіп жіберілген қадамдар бар немесе сандар енгізілмеген. Бәрібір орындалды деп белгілеу керек пе?",opt:"Нұсқаны ауыстырғанда осы сынаққа енгізілген сандар өшіріледі. Жалғастыру керек пе?",xfer:"Сандар есептеу қойындысында қазір ашық тұрғанды алмастырады. Жалғастыру керек пе?",tmr:"Басқа таймер жұмыс істеп тұр. Оны ауыстыру керек пе?",upd:"Тығыздық сынағынан жаңарту",ex1:"Бұл сынақ мына сынақтардағы сандарды қолданады:",ex2:"Ашу"},
+ zh:{fin:"该试验有跳过的步骤或未输入数据。仍然标记为已完成吗？",opt:"更换方案会清除该试验已输入的数据。继续吗？",xfer:"这些数据将替换计算页中当前打开的内容。继续吗？",tmr:"已有计时器在运行。要替换它吗？",upd:"从密度试验更新",ex1:"该试验使用以下试验的数据：",ex2:"打开"}};
+function qq(k){return(QQ[LANG]||QQ.ru)[k]}
+function orderOf(s){return s.tests.map(function(id,i){return{id:id,i:i}}).sort(function(a,b){return phaseOf(a.id)-phaseOf(b.id)||a.i-b.i}).map(function(o){return o.id})}
 function phaseOf(id){return PH_SAMPLE[id]?0:PH_SPEC[id]?2:PH_LOOSE[id]?3:id==="f_ruler"?4:1}
 /* limits for a programme session: {key:{min,max}} (+ _note) */
 function LIM(s){if(s&&s.sel&&SEL1[s.mat])return DATA&&DATA.specs?LIM2(s):null;var SP=DATA&&DATA.specs;if(!SP||!s||!s.sel||!ASPHM[s.mat])return null;var x=s.sel,m=s.mat,site=s.purpose==="site",o={},z=x.zone==="45"?1:0;
@@ -503,8 +512,9 @@ function tsave(){try{if(TM)localStorage.setItem("dorlab-timer",JSON.stringify(TM
 function getWake(){try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request("screen").then(function(w){wake=w;w.addEventListener("release",function(){wake=null})}).catch(function(){})}catch(e){}}
 function dropWake(){try{if(wake)wake.release()}catch(e){}wake=null}
 function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}}
+["pointerdown","keydown"].forEach(function(e){document.addEventListener(e,function(){if(TM)audio()},{once:true,capture:true})});
 function beep(){if(!ac)return;try{var t=ac.currentTime;[0,0.25,0.5].forEach(function(d){var o=ac.createOscillator(),gn=ac.createGain();o.type="square";o.frequency.value=d===0.5?1320:880;gn.gain.setValueAtTime(0.0001,t+d);gn.gain.exponentialRampToValueAtTime(0.5,t+d+0.02);gn.gain.exponentialRampToValueAtTime(0.0001,t+d+0.2);o.connect(gn);gn.connect(ac.destination);o.start(t+d);o.stop(t+d+0.22)})}catch(e){}}
-function startTimer(sec,label){audio();TM={end:Date.now()+sec*1000,sec:sec,label:label};tsave();getWake();loop();bar()}
+function startTimer(sec,label){if(TM&&!TM.rang&&TM.end>Date.now()&&!confirm(qq("tmr")))return;audio();TM={end:Date.now()+sec*1000,sec:sec,label:label};tsave();getWake();loop();bar()}
 function stopTimer(){TM=null;tsave();dropWake();clearInterval(tick);tick=null;if(ring){clearInterval(ring);ring=null}try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}bar()}
 function loop(){clearInterval(tick);tick=setInterval(function(){if(!TM){clearInterval(tick);return}var left=TM.end-Date.now();if(left<=0&&!TM.rang){TM.rang=1;tsave();alarm()}bar()},500)}
 function alarm(){beep();try{navigator.vibrate&&navigator.vibrate([600,250,600,250,900])}catch(e){}if(ring)clearInterval(ring);ring=setInterval(function(){beep();try{navigator.vibrate&&navigator.vibrate([600,250,600])}catch(e){}},2200);
@@ -626,9 +636,9 @@ function vProg(s){var l=L(),dn=s.tests.filter(function(t){return s.st[t]&&s.st[t
   '<div class="g-prog" role="progressbar" aria-valuenow="'+pc+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pc+'%"></i></div><p class="hint">'+dn+' / '+s.tests.length+' '+esc(l.doneOf)+'</p></div>';
  var l2=L2(),gen="",lastPh=-1;
  [0,1,2,3,4].forEach(function(ph){var items=s.tests.filter(function(id){return phaseOf(id)===ph&&testById(id)});if(!items.length)return;
-  gen+='<h4>'+esc(l2["ph"+ph])+'</h4>'+items.map(function(id){var t=testById(id);return'<p><b>'+esc(t.t)+'</b></p><ul>'+(t.eq||[]).map(function(x){return'<li>'+DorLib.md(x)+'</li>'}).join("")+'</ul>'}).join("")});
+  gen+='<h4>'+esc(l2["ph"+ph])+'</h4>'+items.map(function(id){var t=testById(id);return'<p><b>'+esc(t.t)+'</b></p><ul>'+(t.eq||[]).map(function(x){return'<li>'+DorLib.md(x)+'</li>'}).join("")+'</ul>'+(function(pr){return pr.length?'<p class="hint">'+esc(l.prepH)+'</p><ul>'+pr.map(function(x){return'<li>'+(DorLib.mdf||DorLib.md)(x)+'</li>'}).join("")+'</ul>':''})((CURS=s,prepOf(t)))}).join("")});
  if(gen)h+='<details class="card g-gen"><summary><b>'+esc(l2.genH)+'</b></summary><p class="hint">'+esc(l2.genHint)+'</p>'+gen+'</details>';
- var order=s.tests.map(function(id,i){return{id:id,i:i}}).sort(function(a,b){return phaseOf(a.id)-phaseOf(b.id)||a.i-b.i}).map(function(o){return o.id});
+ var order=orderOf(s);
  h+='<ol class="g-plist">'+order.map(function(id,i){var t=testById(id);if(!t)return"";var st=s.st[id],state=st&&st.done?"done":st&&(st.step||Object.keys(st.v).length)?"go":"";
   var ph=phaseOf(id),head=ph!==lastPh?'<li style="list-style:none;margin:18px 0 6px;font-weight:700;font-size:1.05em">'+esc(l2["ph"+ph])+'</li>':"";lastPh=ph;
   return head+'<li class="card '+state+'"><div class="g-pn">'+(i+1)+'</div><div class="g-pb"><b>'+esc(t.t)+'</b> <span class="g-tag '+(PERIODIC[id]?"per":"must")+'">'+esc(PERIODIC[id]?l.period:l.must)+'</span>'+
@@ -674,8 +684,11 @@ function stepInputs(st,T,txt){if(!T)return"";var chips=[],re=/`([^`]+)`/g,m;whil
   if(T.kv){T.rows.forEach(function(r,ri){if(String(r[0]).trim()===ch)h+='<label class="f">'+esc(ch)+cell(st,T,ri,1)+'</label>'})}
   else{var c=-1;T.h.forEach(function(x,i){if(i&&keyOf(x)===ch)c=i});if(c<0){T.rows.forEach(function(r,ri){if(String(r[0]).indexOf("("+ch+")")>=0)h+='<label class="f">'+esc(r[0])+cell(st,T,ri,1)+'</label>'});return}h+='<div class="g-in"><b>'+esc(T.h[c])+'</b><div class="fields">'+T.rows.map(function(r,ri){return/\(g₁\)/.test(String(r[0]))?"":'<label class="f">'+esc(isFinite(num(r[0]))?(/^[A-Za-zÀ-ÿА-Яа-я]{3,}/.test(T.h[0])?keyOf(T.h[0]):l.sample)+" "+r[0]:r[0])+cell(st,T,ri,c)+'</label>'}).join("")+'</div></div>'}});
  return h?'<div class="g-rec"><p class="g-k">'+esc(l.enter)+'</p>'+h+'</div>':""}
-function vRun(s,tid){CURS=s;var l=L(),t=testById(tid);if(!t){ST.view={v:"home"};return vHome()}CURS=s;var st=tstate(s,tid);if(tid==="a_grad"&&(st.v["0_1"]==null||st.v["0_1"]==="")){var sb=s.st.a_bind;if(sb&&sb.v&&sb.v["0_2"]!=null&&sb.v["0_2"]!==""&&(!sb.p||!sb.p.opt||sb.p.opt==="calc"))st.v["0_1"]=sb.v["0_2"]}if(tid==="a_wsat"){var sd=s.st.a_dens;if(sd&&sd.v)[[1,1],[2,3],[3,2]].forEach(function(p){for(var r=0;r<6;r++){var src=sd.v[r+"_"+p[1]];if(src!=null&&src!==""&&(st.v[r+"_"+p[0]]==null||st.v[r+"_"+p[0]]===""))st.v[r+"_"+p[0]]=src}})}var A=steps(t),n=A.length;if(st.step>=n)st.step=n-1;var cur=A[st.step],T=inpTable(t),idx=idxOf(tid);
- var h=(s.kind==="prog"?'<button class="lib-back" data-go2="'+s.id+'">← '+esc(l.prog)+'</button>':crumbs())+
+var DEPS={a_wsat:["a_dens"],a_grad:["a_bind"],a_por:["a_dens","a_true","a_bind"]};
+var WS_MAP=[[1,1],[2,3],[3,2]];
+function wsStale(s,st){var sd=s.st.a_dens,n=0;if(sd&&sd.v)WS_MAP.forEach(function(p){for(var r=0;r<6;r++){var src=sd.v[r+"_"+p[1]];if(src!=null&&src!==""&&st.v[r+"_"+p[0]]!==src)n++}});return n}
+function vRun(s,tid){CURS=s;var l=L(),t=testById(tid);if(!t){ST.view={v:"home"};return vHome()}CURS=s;var st=tstate(s,tid);if(tid==="a_grad"&&(st.v["0_1"]==null||st.v["0_1"]==="")){var sb=s.st.a_bind;if(sb&&sb.v&&sb.v["0_2"]!=null&&sb.v["0_2"]!==""&&(!sb.p||!sb.p.opt||sb.p.opt==="calc"))st.v["0_1"]=sb.v["0_2"]}if(tid==="a_wsat"){var sd=s.st.a_dens;if(sd&&sd.v)[[1,1],[2,3],[3,2]].forEach(function(p){for(var r=0;r<6;r++){var src=sd.v[r+"_"+p[1]];if(src!=null&&src!==""&&(st.v[r+"_"+p[0]]==null||st.v[r+"_"+p[0]]===""))st.v[r+"_"+p[0]]=src}})}var A=steps(t),n=A.length;if(st.step>=n)st.step=n-1;var cur=A[st.step],T=inpTable(t),idx=idxOf(tid);var dep=s.kind==="test"&&DEPS[tid]?(function(a){return a.length?'<div class="card g-dep"><p class="hint">'+esc(qq("ex1"))+' '+a.map(function(d){return esc(testById(d).t)}).join(", ")+'</p><div class="g-row">'+a.map(function(d){return'<button class="b sm ghost" data-pt="'+esc(d)+'">'+esc(qq("ex2"))+': '+esc(testById(d).t)+'</button>'}).join("")+'</div></div>':""})(DEPS[tid].filter(function(d){return testById(d)})):"";var pre=tid==="a_wsat"&&(cur.k==="run"||cur.k==="meas")&&wsStale(s,st)?'<div class="g-row"><button class="b sm" id="g_upd">'+esc(qq("upd"))+'</button></div>':"";
+ var h=(s.kind==="prog"?'<button class="lib-back" data-go2="'+s.id+'">← '+esc(l.prog)+'</button>':crumbs())+dep+
   '<div class="card g-head"><h2>'+esc(t.t)+'</h2><p class="lib-norm">'+esc(t.norm)+'</p><div class="g-prog"><i style="width:'+Math.round((st.step+1)/n*100)+'%"></i></div><p class="hint">'+esc(l.step)+' '+(st.step+1)+' '+esc(l.of)+' '+n+'</p>'+
   '<div class="g-row"><button class="b sm ghost" id="g_fig">'+esc(FIGON[tid]!==false?l.hideFig:l.showFig)+'</button>'+(cur.k!=="eq"&&FIGON[tid]!==false?'<button class="b sm ghost" id="g_full">'+esc(FIGFULL[tid]?l.stepFig:l.fullFig)+'</button>':'')+'<button class="b sm ghost" data-gm="'+tid+'">'+esc(l.method)+'</button></div></div>'+
   (FIGON[tid]!==false?'<div class="card lib-fig g-fig" id="g_figbox" role="button" tabindex="0" title="'+esc(l.zoom)+'">'+figStep(t,cur,st.step,A,idx)+'<p class="hint g-zh">⤢ '+esc(l.zoom)+'</p></div>':'');
@@ -693,8 +706,8 @@ function vRun(s,tid){CURS=s;var l=L(),t=testById(tid);if(!t){ST.view={v:"home"};
    (t.req?'<ul class="g-req">'+t.req.map(function(x){return'<li>'+DorLib.md(x)+'</li>'}).join("")+'</ul>':'')+
    (XFER[tid]&&T?'<div class="g-xf"><button class="b" id="g_xfer">'+esc(st.xf?l.transferred:l.transfer)+'</button><p class="hint">'+esc(l.transferD)+'</p></div>':'<p class="hint">'+esc(l.journalD)+'</p>')+
    '<p class="hint">'+esc(l.keepDraft)+'</p>'}
- var last=st.step===n-1,nxt=null;if(last&&s.kind==="prog"){var k=s.tests.indexOf(tid);for(var i=1;i<=s.tests.length;i++){var c=s.tests[(k+i)%s.tests.length];if(!(s.st[c]&&s.st[c].done)&&c!==tid){nxt=c;break}}}
- h+='<div class="card g-body">'+body+'</div><div class="g-nav">'+(st.step>0?'<button class="b ghost" id="g_prev">'+esc(l.prev)+'</button>':'<span></span>')+
+ var last=st.step===n-1,nxt=null;if(last&&s.kind==="prog"){var O=orderOf(s),k=O.indexOf(tid);for(var i=1;i<=O.length;i++){var c=O[(k+i)%O.length];if(!(s.st[c]&&s.st[c].done)&&c!==tid){nxt=c;break}}}
+ h+='<div class="card g-body">'+pre+body+'</div><div class="g-nav">'+(st.step>0?'<button class="b ghost" id="g_prev">'+esc(l.prev)+'</button>':'<span></span>')+
   (last?(nxt?'<button class="b" id="g_fin" data-next="'+nxt+'">'+esc(l.next2)+' →</button>':'<button class="b" id="g_fin">'+esc(l.finish)+'</button>'):'<button class="b" id="g_next">'+esc(l.next)+'</button>')+'</div>'+(function(){var sk=st.skip||{},ks=Object.keys(sk).filter(function(k){return sk[k]&&+k!==st.step}),b='';if(!last)b+='<button class="b ghost sm" id="g_skip">⏭ '+esc(l.skip)+'</button>';if(s.kind==="prog"&&!st.done)b+='<button class="b ghost sm" id="g_later">⏳ '+esc(l.later)+'</button>';if(ks.length)b+='<button class="b ghost sm" id="g_bks">↩ '+esc(l.backSkip)+' ('+ks.length+')</button>';return(sk[st.step]?'<p class="hint">'+esc(l.skipped)+'</p>':'')+(b?'<div class="g-row g-later">'+b+'</div>':'')})();
  return h}
 function paramsOf(st,tid){var p={opt:(st.p&&st.p.opt)||"calc"};(PARAMS[tid]||[]).forEach(function(x){p[x[0]]=st.p[x[0]]!=null?st.p[x[0]]:pdef(x)});return p}
@@ -759,12 +772,13 @@ function wire(){var l=L(),v=ST.view;
   var fb=$("g_figbox");if(fb){var zo=function(){var o=document.createElement("div");o.className="g-zoom";o.innerHTML='<button class="b sm" aria-label="×">✕</button><div class="g-zi">'+fb.querySelector("svg").outerHTML+'</div>';o.onclick=function(e){if(e.target===o||e.target.tagName==="BUTTON")o.remove()};document.body.appendChild(o)};fb.onclick=zo;fb.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();zo()}}}
   var pv=$("g_prev");if(pv)pv.onclick=function(){st.step=Math.max(0,st.step-1);touch();draw();ROOT.scrollIntoView()};
   var nx=$("g_next");if(nx)nx.onclick=function(){if(st.skip)delete st.skip[st.step];st.step=Math.min(A.length-1,st.step+1);touch();draw();ROOT.scrollIntoView()};
-  ROOT.querySelectorAll("[data-opt]").forEach(function(b){b.onclick=function(){st.p.opt=b.dataset.opt;st.step=0;st.v={};touch();draw()}});
+  ROOT.querySelectorAll("[data-opt]").forEach(function(b){b.onclick=function(){if(b.dataset.opt===st.p.opt)return;if(Object.keys(st.v||{}).length&&!confirm(qq("opt")))return;st.p.opt=b.dataset.opt;st.step=0;st.v={};touch();draw()}});
   var sp=$("g_skip");if(sp)sp.onclick=function(){st.skip=st.skip||{};st.skip[st.step]=1;st.step=Math.min(A.length-1,st.step+1);touch();draw();ROOT.scrollIntoView()};
-  var lt=$("g_later");if(lt)lt.onclick=function(){var k=s.tests.indexOf(v.t);if(k>=0){s.tests.splice(k,1);s.tests.push(v.t)}touch();var n2=null;for(var i=0;i<s.tests.length;i++){var c=s.tests[i];if(c!==v.t&&!(s.st[c]&&s.st[c].done)){n2=c;break}}go(n2?{v:"run",s:s.id,t:n2}:{v:"prog",s:s.id})};
+  var lt=$("g_later");if(lt)lt.onclick=function(){var k=s.tests.indexOf(v.t);if(k>=0){s.tests.splice(k,1);s.tests.push(v.t)}touch();var n2=null,O=orderOf(s);for(var i=0;i<O.length;i++){var c=O[i];if(c!==v.t&&!(s.st[c]&&s.st[c].done)){n2=c;break}}go(n2?{v:"run",s:s.id,t:n2}:{v:"prog",s:s.id})};
   var bk=$("g_bks");if(bk)bk.onclick=function(){var sk=st.skip||{},ks=Object.keys(sk).filter(function(k){return sk[k]&&+k!==st.step}).map(Number).sort(function(a,b){return a-b});if(ks.length){st.step=ks[0];touch();draw();ROOT.scrollIntoView()}};
-  var fi=$("g_fin");if(fi)fi.onclick=function(){st.done=true;touch();if(fi.dataset.next)go({v:"run",s:s.id,t:fi.dataset.next});else go(s.kind==="prog"?{v:"prog",s:s.id}:{v:"home"})};
-  var xf=$("g_xfer");if(xf)xf.onclick=function(){var A2=window.DorApp,x=XFER[v.t],T=inpTable(testById(v.t));if(!A2||!x||!T)return;x[1](A2.S,grid(st,T),paramsOf(st,v.t));st.xf=true;touch();A2.save();A2.go(x[0])}}
+  var fi=$("g_fin");if(fi)fi.onclick=function(){var sk=st.skip||{},Tf=inpTable(testById(v.t));if((Object.keys(sk).some(function(k){return sk[k]})||(Tf&&!Object.keys(st.v||{}).some(function(k){return st.v[k]!=null&&st.v[k]!==""})))&&!confirm(qq("fin")))return;st.done=true;touch();if(fi.dataset.next)go({v:"run",s:s.id,t:fi.dataset.next});else go(s.kind==="prog"?{v:"prog",s:s.id}:{v:"home"})};
+  var ub=$("g_upd");if(ub)ub.onclick=function(){var sd=s.st.a_dens;if(!sd||!sd.v)return;WS_MAP.forEach(function(p){for(var r=0;r<6;r++){var src=sd.v[r+"_"+p[1]];if(src!=null&&src!==""&&st.v[r+"_"+p[0]]!==src)st.v[r+"_"+p[0]]=src}});touch();draw()};
+  var xf=$("g_xfer");if(xf)xf.onclick=function(){var A2=window.DorApp,x=XFER[v.t],T=inpTable(testById(v.t));if(!A2||!x||!T)return;if(!confirm(qq("xfer")))return;x[1](A2.S,grid(st,T),paramsOf(st,v.t));st.xf=true;touch();A2.save();A2.go(x[0])}}
  if(v.v==="rec"){var R=recState(),A3=window.DorApp;
   function rr(){store();draw()}
   var mxs=$("r_mix");if(mxs)mxs.onchange=function(){if(A3&&A3.preset){R.mx=A3.preset(mxs.value);R.bit="";R.applied=false;rr()}};

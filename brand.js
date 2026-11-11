@@ -37,12 +37,12 @@ function refresh(){if(window.DorApp&&DorApp.proto)DorApp.proto();DorApp.save()}
 
 /* ---- pieces placed into the report ---- */
 function header(){if(!B.name&&!B.details&&!B.logo)return"";
- return'<div class="brh">'+(B.logo?'<img class="brlogo" src="'+B.logo+'" alt="">':'')+'<div class="brt">'+(B.name?'<b>'+esc(B.name)+'</b>':'')+(B.details?'<span>'+esc(B.details).replace(/\n/g,"<br>")+'</span>':'')+'</div></div>'}
+ return'<div class="brh">'+(B.logo?'<img class="brlogo" src="'+esc(B.logo)+'" alt="">':'')+'<div class="brt">'+(B.name?'<b>'+esc(B.name)+'</b>':'')+(B.details?'<span>'+esc(B.details).replace(/\n/g,"<br>")+'</span>':'')+'</div></div>'}
 function kv(){var xv=P();return B.fields.filter(function(f){return f&&xv[f]}).map(function(f){return'<span>'+esc(f)+'</span><span>'+esc(xv[f])+'</span>'}).join("")}
 function sign(testerName,headTxt){var x=X(),mm=Math.max(15,Math.min(60,+String(B.stampMm).replace(",",".")||38));
  return'<div class="sign brsign"><div><span class="brpost">'+esc(B.testerPost||x.testerD)+'</span>'+esc(testerName)+'</div>'+
   '<div class="brhead"><span class="brpost">'+esc(B.headPost||x.headD)+'</span>'+(headTxt||esc(B.headName)||"________________")+
-  (B.stamp&&B.stampOn?'<img class="brstamp" src="'+B.stamp+'" alt="'+esc(x.stampAlt)+'" style="width:'+mm+'mm;height:'+mm+'mm">':'')+'</div></div>'}
+  (B.stamp&&B.stampOn?'<img class="brstamp" src="'+esc(B.stamp)+'" alt="'+esc(x.stampAlt)+'" style="width:'+mm+'mm;height:'+mm+'mm">':'')+'</div></div>'}
 function footer(){return B.footer?'<div class="brfoot">'+esc(B.footer).replace(/\n/g,"<br>")+'</div>':""}
 
 /* ---- official protocol (lab protocol layout, Russian, Times) ---- */
@@ -59,7 +59,7 @@ function sieveCols(sv,pass,mn,mx){var n=[],a=[],b=[];sv.forEach(function(s,i){if
   b.push(isFinite(pass[i])?rc((Math.round(pass[i]*10)/10).toFixed(1)):"—")});return[n,a,b]}
 function officialHtml(){var A=window.DorApp,S=A.S,rows=A.rows("ru"),last=A.last,p=S.p,xv=P();
  var h='<div class="off">';
- h+='<table class="ofh"><tr><td class="ofl">'+(B.logo?'<img src="'+B.logo+'" alt="">':'')+'</td><td class="ofr">'+(B.logo2?'<img src="'+B.logo2+'" alt=""><br>':'')+
+ h+='<table class="ofh"><tr><td class="ofl">'+(B.logo?'<img src="'+esc(B.logo)+'" alt="">':'')+'</td><td class="ofr">'+(B.logo2?'<img src="'+esc(B.logo2)+'" alt=""><br>':'')+
   (B.labTitle?'<b>'+esc(B.labTitle)+'</b><br>':'')+(B.name?esc(B.name)+'<br>':'')+(B.details?esc(B.details).replace(/\n/g,"<br>")+'<br>':'')+(B.accr?'<b>'+esc(B.accr).replace(/\n/g,"<br>")+'</b>':'')+'</td></tr></table>';
  h+='<p class="oft"><b>ПРОТОКОЛ ИСПЫТАНИЙ №'+esc(p.no||"")+'</b><br>от '+ruDate(p.date)+'</p>';
  var fl=(B.fields.length?B.fields:OF_FIELDS).filter(function(f){return f});
@@ -77,7 +77,7 @@ function officialHtml(){var A=window.DorApp,S=A.S,rows=A.rows("ru"),last=A.last,
  if(p.notes)h+='<p>'+esc(p.notes).replace(/\n/g,"<br>")+'</p>';
  var mm=Math.max(15,Math.min(60,+String(B.stampMm).replace(",",".")||38));
  h+='<div class="ofsig"><p>Исполнители:</p><div class="ofs"><span>'+esc(B.testerPost||"инженер")+'</span><span>'+esc(p.who||"")+'</span></div>'+
-  '<div class="ofs ofhd"><span>'+esc(B.headPost||"заведующий ИЛ")+'</span><span>'+esc(B.headName||"")+'</span>'+(B.stamp&&B.stampOn?'<img class="brstamp" src="'+B.stamp+'" alt="" style="width:'+mm+'mm;height:'+mm+'mm">':'')+'</div></div>';
+  '<div class="ofs ofhd"><span>'+esc(B.headPost||"заведующий ИЛ")+'</span><span>'+esc(B.headName||"")+'</span>'+(B.stamp&&B.stampOn?'<img class="brstamp" src="'+esc(B.stamp)+'" alt="" style="width:'+mm+'mm;height:'+mm+'mm">':'')+'</div></div>';
  h+='<p class="offt">'+esc(B.footer||"Протокол распространяется только на образцы, подвергнутые испытаниям. Частичная перепечатка протокола без разрешения испытательной лаборатории запрещена.").replace(/\n/g,"<br>")+'</p></div>';
  return h}
 function headText(i,n){var p=window.DorApp.S.p;return i===1?"Всего листов "+n+"     Лист 1 из "+n:"Продолжение протокола испытаний № "+(p.no||"")+" от "+ruDate(p.date)+"     лист "+i+" из "+n}

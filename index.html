@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self' data: blob: https://rwfxupszvdkzblehdzru.supabase.co wss://rwfxupszvdkzblehdzru.supabase.co">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DorLabKZ</title>
 <!--
@@ -195,8 +196,8 @@ label.f.wide{grid-column:1/-1}
 <script src="lib-engine.js"></script>
 <script src="guide.js"></script>
 <script src="brand.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha256-hZaWX+kY5lZgChtWjToWj1wNPSKmAIhrtvRKZVXbAec=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.14.0/dist/html2pdf.bundle.min.js" integrity="sha256-lWPEXwMhecc0VCk6ZJkp5g/CTAWjJuirKBHPqPJcNgc=" crossorigin="anonymous"></script>
 <script>
 (function(){
 "use strict";
@@ -310,7 +311,7 @@ en:{title:"DorLabKZ · test log",sub:"Asphalt concrete, bitumen, grading and SMA
 /* ---------- texts: accounts, journal, documents, mix design, PDF ---------- */
 var T2={
 ru:{tabs:{jr:"Журнал",mx:"Подбор состава",docs:"Документы"},
- welcome:"Вход в DorLabKZ",welcomeHint:"Доступ к лаборатории — по коду приглашения.",login:"Вход",signup:"Регистрация",email:"E-mail",password:"Пароль (не менее 6 символов)",fullname:"Имя и фамилия",doLogin:"Войти",doSignup:"Создать аккаунт",checkMail:"Письмо отправлено. Подтвердите адрес по ссылке, затем войдите.",logout:"Выйти",
+ welcome:"Вход в DorLabKZ",welcomeHint:"Доступ к лаборатории — по коду приглашения.",login:"Вход",signup:"Регистрация",email:"E-mail",password:"Пароль (не менее 8 символов)",fullname:"Имя и фамилия",doLogin:"Войти",doSignup:"Создать аккаунт",checkMail:"Письмо отправлено. Подтвердите адрес по ссылке, затем войдите.",logout:"Выйти",
  joinLab:"Присоединиться к лаборатории",joinHint:"Попросите код приглашения у заведующего лабораторией.",inviteCode:"Код приглашения",doJoin:"Присоединиться",createLab:"Создать свою лабораторию",createHint:"Вы станете заведующим и сможете приглашать сотрудников.",labName:"Название лаборатории",doCreate:"Создать",
  roles:{head:"Зав. лабораторией",tech:"Лаборант",admin:"Администратор"},adminNote:"Режим администратора: только просмотр. Изменения делают сотрудники лаборатории.",allLabs:"Все лаборатории",labW:"Лаборатория",openW:"Открыть",labPick:"Лаборатория для просмотра",created:"Создана",offline:"Демо-режим: база не подключена, данные хранятся только в этом браузере.",
  jrH:"Испытания лаборатории",newTest:"Новое испытание",empty:"Испытаний пока нет. Заполните вкладки и нажмите «Сохранить» на вкладке «Протокол».",statusW:"Статус",
@@ -322,7 +323,7 @@ ru:{tabs:{jr:"Журнал",mx:"Подбор состава",docs:"Докуме�
  mxH:"Подбор зернового состава минеральной части",mxHint:"Шаблоны из вашей таблицы Excel (19 видов смесей). Измените проходы фракций и их доли — состав смеси пересчитывается сразу.",mxSrc:"Карьер / поставщик",passH:"Полные проходы фракций, % (по ситам, мм)",frac:"Фракция",share:"Доля, %",sumPct:"Сумма долей",must100:"должна быть 100 %",addFr:"+ Фракция",resultH:"Полные проходы смеси, %",blend:"Смесь",verdictW:"Вывод",mxRow:"Подбор зернового состава",mxFormula:"Проход смеси на сите = Σ (доля фракции × проход фракции / 100)",
  errs:{invalid_code:"Неверный код приглашения.",head_only:"Это может сделать только заведующий лабораторией.",approved_locked:"Протокол утверждён — изменить его может только заведующий.",own_role:"Нельзя изменить собственную роль.","Invalid login credentials":"Неверный e-mail или пароль.","Email not confirmed":"Адрес не подтверждён — откройте письмо и нажмите ссылку."}},
 fr:{tabs:{jr:"Journal",mx:"Formulation",docs:"Documents"},
- welcome:"Connexion à DorLabKZ",welcomeHint:"L'accès à un laboratoire se fait par code d'invitation.",login:"Connexion",signup:"Inscription",email:"E-mail",password:"Mot de passe (6 caractères min.)",fullname:"Prénom et nom",doLogin:"Se connecter",doSignup:"Créer le compte",checkMail:"E-mail envoyé. Confirme ton adresse avec le lien, puis connecte-toi.",logout:"Déconnexion",
+ welcome:"Connexion à DorLabKZ",welcomeHint:"L'accès à un laboratoire se fait par code d'invitation.",login:"Connexion",signup:"Inscription",email:"E-mail",password:"Mot de passe (8 caractères min.)",fullname:"Prénom et nom",doLogin:"Se connecter",doSignup:"Créer le compte",checkMail:"E-mail envoyé. Confirme ton adresse avec le lien, puis connecte-toi.",logout:"Déconnexion",
  joinLab:"Rejoindre un laboratoire",joinHint:"Demande le code d'invitation au chef de labo.",inviteCode:"Code d'invitation",doJoin:"Rejoindre",createLab:"Créer mon laboratoire",createHint:"Tu deviens chef de labo et tu peux inviter des collègues.",labName:"Nom du laboratoire",doCreate:"Créer",
  roles:{head:"Chef de labo",tech:"Laborantin",admin:"Administrateur"},adminNote:"Mode administrateur : lecture seule. Les modifications sont faites par les membres du labo.",allLabs:"Tous les laboratoires",labW:"Laboratoire",openW:"Ouvrir",labPick:"Laboratoire à consulter",created:"Créé le",offline:"Mode démo : base non connectée, les données restent dans ce navigateur.",
  jrH:"Essais du laboratoire",newTest:"Nouvel essai",empty:"Aucun essai pour l'instant. Remplis les onglets puis clique « Enregistrer » dans l'onglet Procès-verbal.",statusW:"Statut",
@@ -334,7 +335,7 @@ fr:{tabs:{jr:"Journal",mx:"Formulation",docs:"Documents"},
  mxH:"Formulation granulométrique de la partie minérale",mxHint:"Modèles repris de ton fichier Excel (19 types de mélanges). Modifie les passants des fractions et leurs pourcentages : le mélange se recalcule tout de suite.",mxSrc:"Carrière / fournisseur",passH:"Passants cumulés des fractions, % (tamis, mm)",frac:"Fraction",share:"Part, %",sumPct:"Somme des parts",must100:"doit faire 100 %",addFr:"+ Fraction",resultH:"Passants cumulés du mélange, %",blend:"Mélange",verdictW:"Conclusion",mxRow:"Formulation granulométrique",mxFormula:"Passant du mélange = Σ (part de la fraction × passant de la fraction / 100)",
  errs:{invalid_code:"Code d'invitation incorrect.",head_only:"Seul le chef de labo peut faire cela.",approved_locked:"Procès-verbal validé : seul le chef de labo peut le modifier.",own_role:"Tu ne peux pas changer ton propre rôle.","Invalid login credentials":"E-mail ou mot de passe incorrect.","Email not confirmed":"Adresse non confirmée : ouvre l'e-mail et clique sur le lien."}},
 en:{tabs:{jr:"Log",mx:"Mix design",docs:"Documents"},
- welcome:"Sign in to DorLabKZ",welcomeHint:"Access to a laboratory is by invite code.",login:"Sign in",signup:"Sign up",email:"Email",password:"Password (at least 6 characters)",fullname:"Full name",doLogin:"Sign in",doSignup:"Create account",checkMail:"Email sent. Confirm your address with the link, then sign in.",logout:"Sign out",
+ welcome:"Sign in to DorLabKZ",welcomeHint:"Access to a laboratory is by invite code.",login:"Sign in",signup:"Sign up",email:"Email",password:"Password (at least 8 characters)",fullname:"Full name",doLogin:"Sign in",doSignup:"Create account",checkMail:"Email sent. Confirm your address with the link, then sign in.",logout:"Sign out",
  joinLab:"Join a laboratory",joinHint:"Ask the head of the lab for the invite code.",inviteCode:"Invite code",doJoin:"Join",createLab:"Create my laboratory",createHint:"You become head of the lab and can invite colleagues.",labName:"Laboratory name",doCreate:"Create",
  roles:{head:"Head of lab",tech:"Technician",admin:"Administrator"},adminNote:"Administrator mode: view only. Changes are made by lab members.",allLabs:"All laboratories",labW:"Laboratory",openW:"Open",labPick:"Laboratory to view",created:"Created",offline:"Demo mode: no database connected, data stays in this browser.",
  jrH:"Laboratory tests",newTest:"New test",empty:"No tests yet. Fill in the tabs, then click Save on the Report tab.",statusW:"Status",
@@ -914,7 +915,7 @@ function authView(msg,ok){var L=t();
    ["login","signup"].map(function(m){return'<button type="button" data-m="'+m+'" aria-pressed="'+(gateMode===m)+'">'+L[m]+'</button>'}).join("")+'</div>'+
    '<form id="authf" style="display:grid;gap:10px">'+(gateMode==="signup"?'<label class="f">'+L.fullname+'<input id="a_name" required autocomplete="name"></label>':'')+
    '<label class="f">'+L.email+'<input id="a_email" type="email" required autocomplete="email"></label>'+
-   '<label class="f">'+L.password+'<input id="a_pass" type="password" required minlength="6" autocomplete="'+(gateMode==="login"?"current-password":"new-password")+'"></label>'+
+   '<label class="f">'+L.password+'<input id="a_pass" type="password" required minlength="'+(gateMode==="login"?6:8)+'" autocomplete="'+(gateMode==="login"?"current-password":"new-password")+'"></label>'+
    '<button class="b primary" type="submit">'+(gateMode==="login"?L.doLogin:L.doSignup)+'</button>'+(msg?'<p class="'+(ok?"okmsg":"err")+'">'+esc(msg)+'</p>':'')+'</form></div></div>';
   document.querySelectorAll("#gate .seg button").forEach(function(b){b.onclick=function(){gateMode=b.dataset.m;authView()}});
   $("authf").onsubmit=async function(e){e.preventDefault();var btn=this.querySelector("button[type=submit]"),email=$("a_email").value.trim(),pw=$("a_pass").value;btn.disabled=true;
