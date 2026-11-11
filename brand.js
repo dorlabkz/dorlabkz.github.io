@@ -83,7 +83,7 @@ function officialHtml(){var A=window.DorApp,S=A.S,rows=A.rows("ru"),last=A.last,
 function headText(i,n){var p=window.DorApp.S.p;return i===1?"Всего листов "+n+"     Лист 1 из "+n:"Продолжение протокола испытаний № "+(p.no||"")+" от "+ruDate(p.date)+"     лист "+i+" из "+n}
 function txtImg(t){var c=document.createElement("canvas"),g=c.getContext("2d"),f='34px "Times New Roman",Times,serif';g.font=f;var w=Math.ceil(g.measureText(t).width)+4;c.width=w;c.height=44;g.font=f;g.fillStyle="#000";g.textBaseline="middle";g.fillText(t,2,22);return{u:c.toDataURL("image/png"),w:w,h:44}}
 function pages(pdf){var n=pdf.internal.getNumberOfPages(),W=pdf.internal.pageSize.getWidth();for(var i=1;i<=n;i++){pdf.setPage(i);var im=txtImg(headText(i,n)),hmm=4.2,wmm=im.w/im.h*hmm;pdf.addImage(im.u,"PNG",W-15-wmm,9,wmm,hmm)}}
-function printCss(){var p=window.DorApp.S.p,cont=("Продолжение протокола испытаний № "+(p.no||"")+" от "+ruDate(p.date)+"     лист ").replace(/["\\]/g,"");
+function printCss(){var p=window.DorApp.S.p,cont=("Продолжение протокола испытаний № "+(p.no||"")+" от "+ruDate(p.date)+"     лист ").replace(/["\\<>\n\r]/g,"");
  return'@page{size:A4;margin:20mm 15mm 18mm 20mm;@top-right{content:"'+cont+'" counter(page) " из " counter(pages);font:10pt "Times New Roman",serif}}@page:first{@top-right{content:"Всего листов " counter(pages) "     Лист 1 из " counter(pages)}}'}
 
 /* ---- editor ---- */
