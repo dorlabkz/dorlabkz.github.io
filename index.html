@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self' data: blob: https://rwfxupszvdkzblehdzru.supabase.co wss://rwfxupszvdkzblehdzru.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'; connect-src 'self' data: blob: https://cdn.jsdelivr.net https://rwfxupszvdkzblehdzru.supabase.co wss://rwfxupszvdkzblehdzru.supabase.co">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>DorLabKZ</title>
 <!--
@@ -567,7 +567,8 @@ function mixPreset(id){var m=MIXES.filter(function(x){return x.id===id})[0]||MIX
     fr:m.fr.map(function(f){return{name:f.name,pct:String(f.pct),pass:f.pass.map(String)}}),
     min:m.min.map(function(v){return v==null?"":String(v)}),max:m.max.map(function(v){return v==null?"":String(v)})}}
 function blankCur(){return{id:null,lab:null,status:"draft",created_by:null,approved_by:null,approved_at:null}}
-function fixState(){if(!S.mx||!S.mx.sieves)S.mx=mixPreset("КЗтипБ");if(!S.cur)S.cur=blankCur();
+function fixBit(){if(!S.bit)return;var rb=S.norm==="st"?REQ_BIT_ST:REQ_BIT_GOST;if(!S.bit.req||!S.bit.req[S.bit.grade]){S.bit.req=JSON.parse(JSON.stringify(rb));if(!rb[S.bit.grade])S.bit.grade=S.norm==="st"?"70/100":"60/90"}}
+function fixState(){if(!S.mx||!S.mx.sieves)S.mx=mixPreset("КЗтипБ");fixBit();if(!S.cur)S.cur=blankCur();
   if(S.norm==="st")REQ_BIT=JSON.parse(JSON.stringify(REQ_BIT_ST));if(S.p.norms)S.p.norms=S.p.norms.split("\u0421\u0422 \u0420\u041a 2034-2014").join("\u0421\u0422 \u0420\u041a 2534-2014");if(S.p.norms==null)S.p.norms=NORMS_DEF;if(S.p.notes==null)S.p.notes="";if(S.p.concl==null)S.p.concl=""}
 var S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
@@ -628,7 +629,7 @@ function render(){
    AB_KEYS.map(function(r){return'<tr><td>'+L.abRows[r[0]]+'</td><td class="n res" id="abr_'+r[0]+'"></td><td>'+(r[2]?reqBox("abq_"+r[0],req[r[2]]):'<span class="hint">'+L.ref+'</span>')+'</td><td id="abv_'+r[0]+'"></td></tr>'}).join("")+
    '</tbody></table></div>'+normSel("norm_sel")+'<div class="note">'+normNote(L.abNote)+'</div></div></section>';
   /* ---- bitumen ---- */
-  var b=S.bit,breq=b.req[b.grade];
+  fixBit();var b=S.bit,breq=b.req[b.grade];
   h+='<section class="panel" data-panel="bit">'+method(M[S.lang].bit)+
    '<div class="card"><h2>'+L.bitH+'</h2><div class="fields"><label class="f">'+L.grade+'<select id="bit_grade">'+Object.keys(REQ_BIT).map(function(g){return'<option value="'+g+'"'+(b.grade===g?" selected":"")+'>\u0411\u041d\u0414 '+g+'</option>'}).join("")+'</select></label>'+normSel("norm_sel2").replace('<div class="fields">','').replace(/<\/div>$/,'')+'</div></div>'+
    [["pen","penH","penF"],["kish","kishH","kishF"],["duct","ductH","ductF"]].map(function(x){return'<div class="card"><h3>'+L[x[1]]+'</h3><div class="fields">'+
